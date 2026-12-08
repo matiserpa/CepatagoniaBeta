@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Acreditación — CEPATAGONIA</title>
 <meta name="description" content="Acreditación de asistentes por código QR — Congreso de Estética de la Patagonia. Herramienta interna del staff del evento.">
@@ -12,7 +12,7 @@
      icono en el telefono) y se loguean UNA vez, aca. Antes se llegaba desde el panel, y eso
      eran dos logins: el del panel y el de esta pagina, que es otro dominio. -->
 <link rel="manifest" href="/acreditacion.webmanifest">
-<meta name="theme-color" content="#0E1410">
+<meta name="theme-color" content="#183c3a">
 <link rel="apple-touch-icon" href="/assets/acred-apple-touch.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,13 +20,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* Paleta «Lago», la misma del panel: verde azulado profundo, gris muy claro y arena. Cada
+     texto pasa 4.5:1 sobre su fondo (el salvia de antes, con letra blanca, daba 3.1:1). */
   :root{
-    --bg:#efede6; --bg-marco:#e2ded0; --panel:#ffffff; --panel-strong:#e7e4db;
-    --text:#181713; --muted:#64675f; --muted-2:#80857c; --line:rgba(35,36,32,.14);
-    --a1:#7f977f; --a2:#9bb3a3; --a3:#bccdbd; --a4:#dedcd2;
-    --dark:#0e1410; --danger:#b23b3b; --ok:#4a7a52; --amarillo:#c9a24b;
-    --radius:14px;
-    --font-display:'Playfair Display',serif; --font-body:'Montserrat',sans-serif;
+    --bg:#eef3f2; --bg-2:#f5f8f7; --bg-marco:#dfe8e6; --panel:#ffffff;
+    --text:#14201f; --muted:#4f5e5c; --muted-2:#5f6e6b; --line:rgba(20,32,31,.14);
+    --a1:#285e5b; --a1-hover:#1f4b49;
+    --barra:#183c3a; --barra-tinta:#dceae7; --barra-tenue:#93b8b2; --barra-linea:rgba(220,234,231,.16);
+    --arena:#e3c47a; --dark:#0f2423;
+    --ok:#2f6b48; --amarillo:#e2b04a; --danger:#a83434;
+    --radius:16px;
+    --font-display:'Playfair Display',Georgia,serif; --font-body:'Montserrat',system-ui,sans-serif;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%}
@@ -36,112 +40,175 @@
     -webkit-font-smoothing:antialiased;
   }
   h1,h2{font-family:var(--font-display);color:var(--text)}
+  button,input{font-family:var(--font-body)}
+  :focus-visible{outline:3px solid var(--arena);outline-offset:2px}
+  .app :focus-visible{outline-color:var(--a1)}
+  .zona-camara :focus-visible{outline-color:var(--arena)}
 
-  /* columna tipo "app" — en desktop queda centrada, angosta como un celular */
-  .app{max-width:460px;margin:0 auto;min-height:100vh;background:var(--bg);box-shadow:0 0 50px rgba(20,18,12,.1)}
+  /* columna tipo "app": en la compu queda centrada, angosta como un celular */
+  .app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);box-shadow:0 0 60px rgba(20,45,43,.12);padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 
   /* ---- login ---- */
-  .login{position:fixed;inset:0;background:var(--bg-marco);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
-  .login-card{max-width:380px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 12px 32px rgba(48,45,37,.12);padding:34px 28px;text-align:center;color:var(--text)}
-  .login-card img{height:100px;margin-bottom:14px}
-  .login-card h1{font-size:20px;margin-bottom:6px}
-  .login-card p{font-size:13px;color:var(--muted);margin-bottom:20px}
-  .login-card .err{display:none;color:var(--danger);font-weight:700;font-size:12.5px;margin:4px 0 8px}
+  .login{position:fixed;inset:0;background:var(--barra);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
+  .login-card{max-width:340px;width:100%;text-align:center;color:var(--barra-tinta)}
+  .login-card img{display:block;width:168px;height:auto;margin:0 auto 26px}
+  .login-card h1{font-size:28px;color:#fdfdf9;margin-bottom:8px}
+  .login-card p{font-size:14px;line-height:1.5;color:var(--barra-tenue);margin-bottom:24px}
+  .login-card .err{display:none;color:#ffb4a8;font-weight:700;font-size:13px;line-height:1.45;margin:12px 0 0}
   .login-card .gwrap{display:flex;justify-content:center;margin-bottom:4px;min-height:44px}
 
-  /* ---- header ---- */
-  header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
-  header .etiqueta{font-family:var(--font-display);font-size:14px;color:var(--text);justify-self:start}
-  header .logo{height:52px;width:auto;display:block;justify-self:center}
-  header .cnt{font-size:11.5px;font-weight:700;color:var(--a1);text-align:right;white-space:nowrap;justify-self:end}
-  /* Vuelta al panel. Antes no habia ninguna: desde el lector solo se salia escribiendo la URL
-     a mano, que en un telefono y con gente esperando no lo hace nadie. */
-  .volver{display:block;margin:10px 14px 0;padding:11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-family:var(--font-body);font-size:12.5px;font-weight:700;letter-spacing:.04em;text-align:center;text-decoration:none}
+  /* ---- zona oscura: marca, jornada y cámara ---- */
+  .zona-camara{background:var(--barra);color:var(--barra-tinta);padding:calc(12px + env(safe-area-inset-top)) 16px 18px;border-radius:0 0 28px 28px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
+  .marca{display:flex;align-items:center;gap:10px;min-width:0}
+  .marca img{display:block;width:56px;height:auto;flex-shrink:0}
+  .marca-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+  .marca-txt b{font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:.04em;color:#fdfdf9}
+  .marca-txt span{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--arena);margin-top:4px}
+  .cnt{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 12px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid var(--barra-linea);white-space:nowrap}
+  .cnt b{font-size:22px;font-weight:700;color:#fdfdf9;font-variant-numeric:tabular-nums}
+  .cnt span{font-size:10.5px;font-weight:600;line-height:1.25;color:var(--barra-tenue)}
 
-  .jornadas{display:flex;gap:8px;padding:12px 14px 4px}
-  .jbtn{flex:1;padding:10px 6px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-family:var(--font-body);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;line-height:1.5}
-  .jbtn.active{background:var(--a1);border-color:var(--a1);color:#fdfdf9}
+  /* Jornada: un selector de tres partes, como los de las apps del teléfono. La elegida va en
+     arena, el mismo color que marca lo activo en el panel. */
+  .jornadas{display:flex;gap:4px;margin-top:14px;padding:4px;border-radius:999px;background:rgba(0,0,0,.2);border:1px solid var(--barra-linea)}
+  .jbtn{flex:1;min-width:0;min-height:48px;padding:5px 4px;border:0;border-radius:999px;background:transparent;color:var(--barra-tinta);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;transition:background .15s ease,color .15s ease}
+  .jbtn b{font-size:12px;font-weight:700;letter-spacing:.02em}
+  .jbtn span{font-size:10.5px;font-weight:600;opacity:.8}
+  .jbtn.active{background:var(--arena);color:var(--barra)}
+  .jbtn.active span{opacity:.9}
+  /* La jornada que no corresponde a hoy queda atrás, pero se puede tocar igual: hay casos
+     legitimos (alguien que viene el sábado a retirar algo del post congreso). */
+  .jbtn.otro-dia{opacity:.45}
+  .aviso-jornada{display:none;margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff3d6;color:#6b4e0e;font-size:13px;line-height:1.45;font-weight:600}
+  .aviso-jornada.visible{display:block}
 
-  .scanner{position:relative;margin:12px 14px;border-radius:var(--radius);overflow:hidden;background:var(--dark);aspect-ratio:4/3;border:1px solid var(--line)}
+  .scanner{position:relative;margin-top:14px;border-radius:22px;overflow:hidden;background:var(--dark);aspect-ratio:1/1}
   .scanner video{width:100%;height:100%;object-fit:cover;display:block}
   .marco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-  .marco div{width:62%;aspect-ratio:1;border:3px solid rgba(253,253,249,.85);border-radius:18px;box-shadow:0 0 0 2000px rgba(0,0,0,.35)}
-  .cam-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:13px;color:rgba(253,253,249,.8)}
+  /* Visor: cuatro esquinas en vez de un cuadrado entero, y afuera la imagen se oscurece. */
+  .visor{position:relative;width:66%;aspect-ratio:1;border-radius:22px;box-shadow:0 0 0 2000px rgba(8,22,21,.45)}
+  .visor i{position:absolute;width:38px;height:38px;border:0 solid #fdfdf9;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
+  .visor i:nth-child(1){top:0;left:0;border-width:4px 0 0 4px;border-top-left-radius:22px}
+  .visor i:nth-child(2){top:0;right:0;border-width:4px 4px 0 0;border-top-right-radius:22px}
+  .visor i:nth-child(3){bottom:0;left:0;border-width:0 0 4px 4px;border-bottom-left-radius:22px}
+  .visor i:nth-child(4){bottom:0;right:0;border-width:0 4px 4px 0;border-bottom-right-radius:22px}
+  .visor .linea{position:absolute;left:12%;right:12%;top:50%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--arena),transparent);box-shadow:0 0 14px rgba(227,196,122,.75);animation:barrido 2.6s ease-in-out infinite}
+  @keyframes barrido{0%,100%{top:14%}50%{top:86%}}
+  .cam-ayuda{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:rgba(8,22,21,.62);color:#fdfdf9;font-size:12.5px;font-weight:600;white-space:nowrap;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  /* En la compu la cámara importa menos (se usa el lector USB): se achica para dejar a la vista el campo. */
+  @media (min-width:600px){ .scanner{aspect-ratio:4/3} .visor{width:52%} }
+  .cam-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:14px;line-height:1.5;color:var(--barra-tinta);background:var(--dark)}
 
-  .manual{display:flex;gap:8px;margin:0 14px 12px}
-  .manual input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-family:var(--font-body);font-weight:500;font-size:16px}
-  .manual input::placeholder{color:var(--muted-2);font-size:13px}
-  .manual button{padding:12px 16px;border:none;border-radius:10px;background:var(--a1);color:#fdfdf9;font-weight:700;cursor:pointer;font-family:var(--font-body);white-space:nowrap}
-
-  .rapido{display:flex;align-items:center;gap:8px;margin:0 14px 16px;font-size:12px;color:var(--muted)}
-  .rapido input{width:16px;height:16px;accent-color:var(--a1)}
-  #busqResultados{margin:0 14px 12px;display:flex;flex-direction:column;gap:6px}
+  /* ---- zona clara: plan B y opciones ---- */
+  .herramientas{display:flex;flex-direction:column;gap:12px;padding:18px 16px 0}
+  .tarjeta{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .tarjeta h2{font-size:18px;line-height:1.2}
+  .campo{display:block;margin-top:12px}
+  .campo>span{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .manual{display:flex;gap:8px}
+  .manual input{flex:1;min-width:0;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2);color:var(--text);font-weight:500;font-size:16px}
+  .manual input::placeholder{color:var(--muted-2);font-size:14px}
+  .manual input:focus{outline:none;border-color:var(--a1);background:#fff;box-shadow:0 0 0 3px rgba(40,94,91,.18)}
+  .manual button{height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--a1);color:#fdfdf9;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s ease}
+  .manual button:hover{background:var(--a1-hover)}
+  #busqResultados{flex-direction:column;gap:6px;margin-top:10px}
   .busq-msg{font-size:13px;color:var(--muted-2);padding:4px 2px}
-  .busq-item{text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-family:var(--font-body);font-size:14px;cursor:pointer}
+  .busq-item{text-align:left;min-height:48px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2);color:var(--text);font-size:14px;line-height:1.4;cursor:pointer}
+  .busq-item:hover{border-color:var(--a1)}
   .busq-item small{color:var(--muted-2);font-size:12px}
-  .busq-ya{font-size:11px;font-weight:700;color:#a4553f;border:1px solid #a4553f;border-radius:999px;padding:1px 8px;margin-left:6px}
+  .busq-ya{font-size:11px;font-weight:700;color:#8f3b26;background:#fbe9e3;border-radius:999px;padding:2px 8px;margin-left:6px}
+
+  /* Acreditación directa: un interruptor en vez de una casilla chica. */
+  .rapido{display:flex;align-items:center;gap:14px;cursor:pointer}
+  .rapido-txt{flex:1;display:flex;flex-direction:column;gap:2px}
+  .rapido-txt b{font-size:14.5px;font-weight:700}
+  .rapido-txt small{font-size:12.5px;color:var(--muted)}
+  .rapido input{position:absolute;opacity:0;width:1px;height:1px}
+  .switch{position:relative;flex-shrink:0;width:50px;height:30px;border-radius:999px;background:#c5d3d0;transition:background .15s ease}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s ease}
+  .rapido input:checked + .switch{background:var(--a1)}
+  .rapido input:checked + .switch::after{transform:translateX(20px)}
+  .rapido input:focus-visible + .switch{outline:3px solid var(--a1);outline-offset:2px}
+
+  /* Vuelta al panel. Antes no habia ninguna: desde el lector solo se salia escribiendo la URL
+     a mano, que en un telefono y con gente esperando no lo hace nadie. */
+  .volver{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--a1);color:var(--a1);font-size:14px;font-weight:700;text-decoration:none;transition:background .15s ease,color .15s ease}
+  .volver:hover{background:var(--a1);color:#fdfdf9}
+  .volver svg{width:18px;height:18px;flex-shrink:0}
 
   /* ---- resultado ---- */
-  .result{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center}
+  .result{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;overflow-y:auto;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));text-align:center}
   .result.visible{display:flex}
   .result.ok{background:var(--ok);color:#fdfdf9}
-  .result.warn{background:var(--amarillo);color:var(--dark)}
+  .result.warn{background:var(--amarillo);color:#1d1b12}
   .result.bad{background:var(--danger);color:#fdfdf9}
-  .result .icono{font-size:64px;line-height:1;margin-bottom:14px}
-  .result h2{font-size:30px;margin-bottom:6px}
-  .result .persona{font-size:22px;font-weight:700;margin:8px 0 2px}
-  .result .det{font-size:14.5px;opacity:.92;line-height:1.6;max-width:380px}
-  .result .cinta{display:none;align-items:center;gap:12px;margin:14px 0 4px;padding:10px 22px 10px 14px;border-radius:999px;background:#fdfdf9;color:#1a1f1b;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .r-cuerpo{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center}
+  .result .icono{display:flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:50%;background:rgba(255,255,255,.16);margin-bottom:16px}
+  .result.warn .icono{background:rgba(0,0,0,.09)}
+  .result .icono svg{width:46px;height:46px}
+  .result h2{font-size:32px;line-height:1.15;color:inherit}
+  /* Los datos de la persona, en una ficha blanca: se leen igual con sol o con poca luz. */
+  .ficha{width:100%;margin-top:18px;padding:18px 18px 16px;border-radius:18px;background:#fdfdf9;color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.14)}
+  .result .persona{font-size:22px;font-weight:700;line-height:1.25}
+  .result .persona:empty,.result .det:empty,.result .cod:empty{display:none}
+  .result .det{font-size:14.5px;line-height:1.6;color:var(--muted)}
+  .result .det b{color:var(--text)}
+  .result .persona + .cinta,.result .persona ~ .det{margin-top:8px}
+  .result .cinta{display:none;align-items:center;gap:12px;margin:12px 0 4px;padding:8px 20px 8px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--text)}
   .result .cinta.visible{display:inline-flex}
   .result .cinta .muestra{width:30px;height:30px;border-radius:8px;border:1px solid rgba(0,0,0,.22);flex-shrink:0}
-  .result .cinta .txt{font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;line-height:1.25}
-  .result .cinta .txt small{display:block;font-size:10.5px;letter-spacing:.06em;font-weight:600;opacity:.6;text-transform:none}
-  .result .cod{font-family:var(--font-display);letter-spacing:2px;font-size:15px;margin-top:10px;opacity:.85}
-  .result .acciones{display:flex;gap:12px;margin-top:26px;width:100%;max-width:380px}
-  .result .acciones button{flex:1;padding:16px;border:none;border-radius:10px;font-family:var(--font-body);font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
-  .b-conf{background:#fdfdf9;color:var(--dark)}
-  .b-sec{background:rgba(0,0,0,.22);color:inherit}
-  .cobro-medios{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:18px;width:100%;max-width:380px}
-  .cobro-medios .cm-lbl{font-size:13px;opacity:.85;letter-spacing:.04em;width:100%;margin-bottom:2px}
-  .cobro-medios .mchip{flex:1;min-width:120px;padding:12px 10px;border:2px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(0,0,0,.14);color:inherit;font-family:var(--font-body);font-size:14px;font-weight:700;letter-spacing:.03em;cursor:pointer}
-  .cobro-medios .mchip.active{background:#fdfdf9;color:var(--dark);border-color:#fdfdf9}
+  .result .cinta .txt{font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;line-height:1.25;text-align:left}
+  .result .cinta .txt small{display:block;font-size:11px;letter-spacing:.04em;font-weight:600;color:var(--muted);text-transform:none}
+  .result .cod{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px;font-weight:600;letter-spacing:.14em;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pill-pago,.pill-cobrado{display:inline-block;margin-top:10px;padding:7px 14px;border-radius:12px;line-height:1.4;font-size:14.5px;font-weight:700;letter-spacing:.02em}
+  .pill-pago{background:#fbe4e0;color:#8f2a2a}
+  .pill-cobrado{background:#e3f1e7;color:#1f6a3a}
+  .result .acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;width:100%}
+  .result .acciones button{flex:1 1 0;min-height:56px;padding:12px 14px;border:0;border-radius:14px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  /* Con saldo a cobrar, «Cobrar y entrar» va arriba y a lo ancho: es lo que hay que hacer. */
+  .result .acciones #rCobrar{flex-basis:100%;order:-1}
+  .b-conf{background:#fdfdf9;color:var(--text)}
+  .b-sec{background:rgba(0,0,0,.2);color:inherit}
+  .result.warn .b-sec{background:rgba(0,0,0,.1)}
+  .cobro-medios{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:18px;width:100%}
+  .cobro-medios .cm-lbl{width:100%;font-size:13.5px;font-weight:600;opacity:.92;margin-bottom:2px}
+  .cobro-medios .mchip{flex:1;min-width:120px;min-height:48px;padding:10px;border:2px solid rgba(255,255,255,.5);border-radius:999px;background:rgba(0,0,0,.14);color:inherit;font-size:14px;font-weight:700;letter-spacing:.02em;cursor:pointer}
+  .cobro-medios .mchip.active{background:#fdfdf9;color:var(--text);border-color:#fdfdf9}
 
   /* ---- pantallas angostas ---- */
   @media (max-width:400px){
-    header{padding:8px 12px}
-    header .etiqueta{font-size:12px}
-    header .logo{height:40px}
-    header .cnt{font-size:10.5px}
-    .jornadas{padding:10px 10px 4px;gap:6px}
-    .jbtn{font-size:9.5px;padding:10px 4px}
-    .scanner{margin:10px}
-    .manual{margin:0 10px 10px;gap:6px}
-    .manual button{padding:12px 14px;font-size:13px}
-    .rapido{margin:0 10px 12px;font-size:11.5px}
-    .result h2{font-size:24px}
-    .result .persona{font-size:19px}
-    .result .det{font-size:13.5px}
+    .zona-camara{padding-left:14px;padding-right:14px}
+    .marca img{width:48px}
+    .marca-txt b{font-size:16px}
+    .cnt{padding:5px 10px}
+    .cnt b{font-size:20px}
+    .jbtn b{font-size:11.5px}
+    .jbtn span{font-size:10px}
+    .herramientas{padding:16px 14px 0}
+    .manual button{padding:0 14px}
+    .result h2{font-size:27px}
+    .result .persona{font-size:20px}
+    .result .det{font-size:14px}
   }
+  @media (max-width:350px){
+    .cnt span{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .visor .linea{animation:none;top:50%;opacity:.7}
+    .jbtn,.switch,.switch::after,.volver,.manual button{transition:none}
+  }
+
   /* Mientras se intenta entrar en silencio no se muestra nada que pida acción: ni el texto de
      "ingresá con tu cuenta" ni el botón. Solo el logo y tres puntitos. */
-  /* La jornada que no corresponde a hoy queda atrás, pero se puede tocar igual: hay casos
-     legitimos (alguien que viene el sábado a retirar algo del post congreso). */
-  .jbtn.otro-dia{ opacity:.45 }
-  .aviso-jornada{
-    display:none; margin:8px 14px 0; padding:9px 12px; border-radius:10px;
-    background:#fff3d6; border:1px solid #e8c97a; color:#7a5a12;
-    font-size:13px; line-height:1.45; font-weight:600;
-  }
-  .aviso-jornada.visible{ display:block }
-
   .login.verificando .pedir,
   .login.verificando .gwrap,
   .login.verificando .err { display:none }
   .login:not(.verificando) .entrando { display:none }
-  .entrando{ color:#8a8d84; font-size:14px; letter-spacing:.02em }
+  .entrando{ color:var(--barra-tenue); font-size:14px; letter-spacing:.02em }
   .entrando .pto{
     display:inline-block; width:5px; height:5px; border-radius:50%;
-    background:#6B8F71; margin-right:3px; opacity:.3;
+    background:var(--arena); margin-right:3px; opacity:.3;
     animation: pto 1.2s ease-in-out infinite;
   }
   .entrando .pto:nth-child(2){ animation-delay:.15s }
@@ -157,7 +224,7 @@
      pantalla de login. El botón se revela solo si hace falta de verdad. -->
 <div class="login verificando" id="login">
   <div class="login-card">
-    <img src="https://cepatagonia.com/assets/logo-oficial.png?v=3" alt="CEPATAGONIA">
+    <img src="/assets/logo-cepatagonia-claro-400.png" alt="CEPATAGONIA" width="400" height="238">
     <h1>Acreditación</h1>
     <p class="entrando" id="loginEntrando"><span class="pto"></span><span class="pto"></span><span class="pto"></span> Entrando</p>
     <p class="pedir">Acceso exclusivo del equipo. Ingresá con tu cuenta de Google autorizada.</p>
@@ -167,61 +234,80 @@
 </div>
 
 <div class="app">
-  <header>
-    <span class="etiqueta">Puerta</span>
-    <img class="logo" src="https://cepatagonia.com/assets/logo_oficial.png?v=3" alt="CEPATAGONIA">
-    <span class="cnt"><b id="cnt">0</b> acreditados<br>en esta sesión</span>
-  </header>
+  <div class="zona-camara">
+    <header>
+      <div class="marca">
+        <img src="/assets/logo-dibujo-claro-160.png" alt="" width="160" height="75">
+        <div class="marca-txt"><b>CEPATAGONIA</b><span>Acreditación</span></div>
+      </div>
+      <div class="cnt" aria-live="polite"><b id="cnt">0</b><span>acreditados<br>en esta sesión</span></div>
+    </header>
 
-  <a class="volver" href="https://admin.cepatagonia.com/?desde=lector">← Ver quién falta acreditar</a>
+    <div class="jornadas" role="group" aria-label="Jornada que se acredita">
+      <button class="jbtn active" type="button" data-j="CONGRESO"><b>Congreso</b><span>10–11 oct</span></button>
+      <button class="jbtn" type="button" data-j="FINCI"><b>Post Finci</b><span>12 oct</span></button>
+      <button class="jbtn" type="button" data-j="FERREIRA"><b>Post Ferreira</b><span>12 oct</span></button>
+    </div>
+    <!-- Solo aparece cuando la jornada elegida no es la de hoy. Sin esto, dejar tocado "Post
+         Finci" un sábado devuelve pantalla roja sobre entradas perfectas y parece que el sistema
+         falla. -->
+    <div class="aviso-jornada" id="avisoJornada"></div>
 
-  <div class="jornadas">
-    <button class="jbtn active" data-j="CONGRESO">Congreso<br>10–11 oct</button>
-    <button class="jbtn" data-j="FINCI">Post Finci<br>12 oct</button>
-    <button class="jbtn" data-j="FERREIRA">Post Ferreira<br>12 oct</button>
-  </div>
-  <!-- Solo aparece cuando la jornada elegida no es la de hoy. Sin esto, dejar tocado "Post
-       Finci" un sábado devuelve pantalla roja sobre entradas perfectas y parece que el sistema
-       falla. -->
-  <div class="aviso-jornada" id="avisoJornada"></div>
-
-  <div class="scanner">
-    <video id="video" playsinline muted></video>
-    <div class="marco"><div></div></div>
-    <div class="cam-msg" id="camMsg">Iniciando cámara…</div>
-  </div>
-
-  <div class="manual">
-    <input id="manual" placeholder="Código manual o lector USB (CEP-XXXX-P1)" autocomplete="off">
-    <button type="button" id="manualBtn">Buscar</button>
+    <div class="scanner">
+      <video id="video" playsinline muted></video>
+      <div class="marco"><div class="visor"><i></i><i></i><i></i><i></i><span class="linea"></span></div></div>
+      <div class="cam-ayuda">Apuntá al QR de la entrada</div>
+      <div class="cam-msg" id="camMsg">Iniciando cámara…</div>
+    </div>
   </div>
 
-  <div class="manual" style="margin-top:-4px">
-    <input id="busqueda" placeholder="¿Sin QR? Buscar por nombre o DNI" autocomplete="off">
-    <button type="button" id="busquedaBtn">Buscar</button>
-  </div>
-  <div id="busqResultados" style="display:none"></div>
+  <div class="herramientas">
+    <section class="tarjeta" aria-labelledby="planB">
+      <h2 id="planB">¿No lee el QR?</h2>
+      <label class="campo" for="manual"><span>Código de la entrada o lector USB</span></label>
+      <div class="manual">
+        <input id="manual" placeholder="CEP-XXXX-P1" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button type="button" id="manualBtn">Buscar</button>
+      </div>
+      <label class="campo" for="busqueda"><span>Sin QR: nombre o DNI</span></label>
+      <div class="manual">
+        <input id="busqueda" placeholder="Ej.: Gómez o 30123456" autocomplete="off">
+        <button type="button" id="busquedaBtn">Buscar</button>
+      </div>
+      <div id="busqResultados" style="display:none"></div>
+    </section>
 
-  <label class="rapido"><input type="checkbox" id="rapido"> Acreditación directa (confirma sola al escanear)</label>
+    <label class="tarjeta rapido">
+      <span class="rapido-txt"><b>Acreditación directa</b><small>Confirma sola al escanear, sin tocar nada</small></span>
+      <input type="checkbox" id="rapido" role="switch">
+      <span class="switch" aria-hidden="true"></span>
+    </label>
+
+    <a class="volver" href="https://admin.cepatagonia.com/?desde=lector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Ver quién falta acreditar</a>
+  </div>
 </div>
 
 <div class="result" id="result">
-  <div class="icono" id="rIcono"></div>
-  <h2 id="rTitulo"></h2>
-  <p class="persona" id="rPersona"></p>
-  <div class="cinta" id="rCinta"><span class="muestra" id="rCintaColor"></span><span class="txt" id="rCintaTxt"></span></div>
-  <p class="det" id="rDet"></p>
-  <p class="cod" id="rCod"></p>
-  <div id="rCobroMedios" class="cobro-medios" style="display:none">
-    <span class="cm-lbl">¿Cómo paga el saldo?</span>
-    <button type="button" class="mchip active" data-medio="efectivo">💵 Efectivo</button>
-    <button type="button" class="mchip" data-medio="transferencia">🏦 Transferencia</button>
-  </div>
-  <div class="acciones">
-    <button class="b-sec" type="button" id="rCancelar">Volver</button>
-    <button class="b-sec" type="button" id="rDeshacer" style="display:none">Deshacer ingreso</button>
-    <button class="b-conf" type="button" id="rConfirmar" style="display:none">Confirmar ingreso</button>
-    <button class="b-conf" type="button" id="rCobrar" style="display:none">Cobrar y entrar</button>
+  <div class="r-cuerpo">
+    <div class="icono" id="rIcono" aria-hidden="true"></div>
+    <h2 id="rTitulo"></h2>
+    <div class="ficha">
+      <p class="persona" id="rPersona"></p>
+      <div class="cinta" id="rCinta"><span class="muestra" id="rCintaColor"></span><span class="txt" id="rCintaTxt"></span></div>
+      <p class="det" id="rDet"></p>
+      <p class="cod" id="rCod"></p>
+    </div>
+    <div id="rCobroMedios" class="cobro-medios" style="display:none">
+      <span class="cm-lbl">¿Cómo paga el saldo?</span>
+      <button type="button" class="mchip active" data-medio="efectivo">Efectivo</button>
+      <button type="button" class="mchip" data-medio="transferencia">Transferencia</button>
+    </div>
+    <div class="acciones">
+      <button class="b-sec" type="button" id="rCancelar">Volver</button>
+      <button class="b-sec" type="button" id="rDeshacer" style="display:none">Deshacer ingreso</button>
+      <button class="b-conf" type="button" id="rConfirmar" style="display:none">Confirmar ingreso</button>
+      <button class="b-conf" type="button" id="rCobrar" style="display:none">Cobrar y entrar</button>
+    </div>
   </div>
 </div>
 
@@ -467,7 +553,7 @@ function mostrarLoginVencido(){
   var e = document.getElementById('loginErr');
   if(e){
     e.textContent = 'Se venci\u00f3 tu sesi\u00f3n. Volv\u00e9 a entrar con Google \u2014 la entrada de la persona est\u00e1 bien.';
-    e.style.color = '#8a6d00';
+    e.style.color = '#e3c47a';
     e.style.display = 'block';
   }
   l.style.display = 'flex';
@@ -499,7 +585,7 @@ async function handleCredentialResponse(resp){
       auto_select: true,
       cancel_on_tap_outside: false,
     });
-    google.accounts.id.renderButton(document.getElementById('gBtn'), { theme:'filled_black', size:'large', text:'signin_with', shape:'pill', width:260 });
+    google.accounts.id.renderButton(document.getElementById('gBtn'), { theme:'outline', size:'large', text:'signin_with', shape:'pill', width:260 });
   }catch(e){
     var eg = document.getElementById('loginErr');
     if(eg){
@@ -557,7 +643,7 @@ document.addEventListener('visibilitychange', function(){
 // publicada; si cambió, se recarga. Nunca en medio de una lectura: solo con la cámara libre y
 // sin una pantalla de resultado abierta. La sesión está en localStorage, así que recargar no
 // pide login.
-var VERSION_LECTOR = '2026-10-08';
+var VERSION_LECTOR = '2026-12-08';
 function hayVersionNueva(){
   try{
     if(document.visibilityState !== 'visible' || ocupado) return;
@@ -694,9 +780,9 @@ function avisoAbonar(d){
   if (!d || !d.faltaAbonar) return '';
   var saldo = Number(d.saldo);
   var texto = (saldo > 0)
-    ? '⚠ FALTA ABONAR $' + saldo.toLocaleString('es-AR') + ' — cobrar en la puerta'
-    : '⚠ FALTA ABONAR — cobrar en la puerta';
-  return '<br><b style="display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;background:#fdfdf9;color:var(--danger);font-size:15.5px;letter-spacing:.03em">' + texto + '</b>';
+    ? 'FALTA ABONAR $' + saldo.toLocaleString('es-AR') + ' · cobrar en la puerta'
+    : 'FALTA ABONAR · cobrar en la puerta';
+  return '<br><b class="pill-pago">' + texto + '</b>';
 }
 function pintarCinta(cinta){
   const caja = document.getElementById('rCinta');
@@ -716,12 +802,20 @@ function vibrar(tipo){
   try{ if(navigator.vibrate) navigator.vibrate(VIBRA[tipo] || VIBRA.mal); }catch(e){}
 }
 
+// Íconos dibujados y no caracteres: el ✓ y el ⚠ de antes salían distintos en cada teléfono (en
+// iPhone, el ⚠ como emoji amarillo sobre fondo amarillo).
+var ICONO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+var ICONO_RESULTADO = {
+  ok:   ICONO_SVG + '<path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  warn: ICONO_SVG + '<path d="M12 6.5v7"/><path d="M12 17.5v.01"/></svg>',
+  bad:  ICONO_SVG + '<path d="M7 7l10 10M17 7L7 17"/></svg>'
+};
 function mostrar(tipo, titulo, persona, det, cod, conConfirmar, cinta){
   vibrar(tipo === 'ok' ? 'ok' : (tipo === 'warn' ? 'warn' : 'mal'));
   pintarCinta(cinta);
   const r = document.getElementById('result');
   r.className = 'result visible ' + tipo;
-  document.getElementById('rIcono').textContent = tipo==='ok' ? '✓' : (tipo==='warn' ? '⚠' : '✕');
+  document.getElementById('rIcono').innerHTML = ICONO_RESULTADO[tipo] || ICONO_RESULTADO.bad;
   document.getElementById('rTitulo').textContent = titulo;
   document.getElementById('rPersona').textContent = persona || '';
   document.getElementById('rDet').innerHTML = det || '';
@@ -787,7 +881,7 @@ function registrarOK(data){
   contador++; document.getElementById('cnt').textContent = contador;
   beep(880,120); setTimeout(()=>beep(1320,150),130);
   const cobroTxt = (Number(data.cobrado) > 0)
-    ? '<br><b style="display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;background:#fdfdf9;color:#1b7a3d;font-size:15.5px">✓ Cobrado $'+Number(data.cobrado).toLocaleString('es-AR')+(data.medioCobro ? ' · '+data.medioCobro : '')+'</b>'
+    ? '<br><b class="pill-cobrado">Cobrado $'+Number(data.cobrado).toLocaleString('es-AR')+(data.medioCobro ? ' · '+data.medioCobro : '')+'</b>'
     : '';
   mostrar('ok','Ingreso registrado', data.persona,
     'Asientos: <b>'+escHtml(data.asientos)+'</b> · Persona '+data.personaNum+' de '+data.totalPersonas+'<br>'+jorNombre()+cobroTxt+avisoAbonar(data),
